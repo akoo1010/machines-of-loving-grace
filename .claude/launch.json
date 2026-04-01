@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "essay",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["serve", "-l", "3456", "/Users/valeriekoo/code/machines-of-loving-grace"],
+      "port": 3456
+    }
+  ]
+}

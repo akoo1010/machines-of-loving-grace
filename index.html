@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Machines of Loving Grace — Dario Amodei</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+    :root {
+      --bg: #0a0a0f;
+      --bg-card: #12121a;
+      --bg-card-hover: #1a1a25;
+      --text: #e8e6e3;
+      --text-muted: #8a8a9a;
+      --accent: #6c63ff;
+      --accent-light: #8b83ff;
+      --accent-glow: rgba(108, 99, 255, 0.15);
+      --green: #2dd4a8;
+      --green-glow: rgba(45, 212, 168, 0.15);
+      --orange: #f59e0b;
+      --orange-glow: rgba(245, 158, 11, 0.15);
+      --red: #ef4444;
+      --red-glow: rgba(239, 68, 68, 0.15);
+      --blue: #3b82f6;
+      --blue-glow: rgba(59, 130, 246, 0.15);
+      --pink: #ec4899;
+      --pink-glow: rgba(236, 72, 153, 0.15);
+      --border: rgba(255,255,255,0.06);
+      --radius: 16px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* === NAVIGATION === */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      backdrop-filter: blur(20px);
+      background: rgba(10,10,15,0.8);
+      border-bottom: 1px solid var(--border);
+      transition: transform 0.3s;
+    }
+    nav.hidden { transform: translateY(-100%); }
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: 18px;
+      color: var(--text);
+      opacity: 0.8;
+    }
+    .nav-links {
+      display: flex;
+      gap: 6px;
+    }
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--text);
+      background: rgba(255,255,255,0.05);
+    }
+
+    /* === HERO === */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 60px 24px;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(108,99,255,0.15), transparent),
+        radial-gradient(ellipse 60% 40% at 80% 60%, rgba(45,212,168,0.08), transparent),
+        radial-gradient(ellipse 50% 50% at 20% 80%, rgba(236,72,153,0.06), transparent);
+    }
+
+    /* Floating particles */
+    .particles {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0;
+      animation: float-particle linear infinite;
+    }
+    @keyframes float-particle {
+      0% { opacity: 0; transform: translateY(100vh) scale(0); }
+      10% { opacity: 0.6; }
+      90% { opacity: 0.6; }
+      100% { opacity: 0; transform: translateY(-10vh) scale(1); }
+    }
+
+    .hero-content {
+      position: relative;
+      text-align: center;
+      max-width: 900px;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 100px;
+      background: rgba(108,99,255,0.1);
+      border: 1px solid rgba(108,99,255,0.2);
+      font-size: 13px;
+      color: var(--accent-light);
+      margin-bottom: 32px;
+      animation: fadeUp 0.8s ease-out;
+    }
+    .hero-badge svg { width: 14px; height: 14px; }
+    .hero h1 {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(48px, 8vw, 96px);
+      line-height: 1.05;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      animation: fadeUp 0.8s ease-out 0.1s both;
+    }
+    .hero h1 em {
+      font-style: italic;
+      background: linear-gradient(135deg, var(--accent-light), var(--green), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-subtitle {
+      font-size: clamp(16px, 2vw, 20px);
+      color: var(--text-muted);
+      margin-top: 24px;
+      max-width: 640px;
+      margin-left: auto;
+      margin-right: auto;
+      animation: fadeUp 0.8s ease-out 0.2s both;
+    }
+    .hero-author {
+      margin-top: 20px;
+      font-size: 14px;
+      color: var(--text-muted);
+      animation: fadeUp 0.8s ease-out 0.3s both;
+    }
+    .hero-cta {
+      margin-top: 48px;
+      animation: fadeUp 0.8s ease-out 0.4s both;
+    }
+    .hero-cta a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: 100px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 15px;
+      transition: all 0.3s;
+      box-shadow: 0 4px 20px rgba(108,99,255,0.3);
+    }
+    .hero-cta a:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(108,99,255,0.4);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* === COMPRESSION VISUAL === */
+    .compression-section {
+      padding: 120px 24px;
+      position: relative;
+    }
+    .section-container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-light);
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(32px, 5vw, 52px);
+      line-height: 1.15;
+      margin-bottom: 20px;
+    }
+    .section-desc {
+      font-size: 17px;
+      color: var(--text-muted);
+      max-width: 640px;
+      margin-bottom: 48px;
+    }
+
+    /* Time compression visual */
+    .time-compression {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 24px;
+      align-items: center;
+      margin-top: 48px;
+    }
+    .time-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .time-box::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+    .time-box.before::before { background: linear-gradient(90deg, var(--red), var(--orange)); }
+    .time-box.after::before { background: linear-gradient(90deg, var(--green), var(--accent)); }
+    .time-number {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 56px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .time-box.before .time-number { color: var(--orange); }
+    .time-box.after .time-number { color: var(--green); }
+    .time-unit {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+    .time-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .compression-arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .compression-arrow svg {
+      width: 40px;
+      color: var(--accent);
+      animation: pulseArrow 2s ease-in-out infinite;
+    }
+    @keyframes pulseArrow {
+      0%, 100% { opacity: 0.5; transform: scaleX(0.9); }
+      50% { opacity: 1; transform: scaleX(1); }
+    }
+    .compression-arrow span {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-light);
+      writing-mode: horizontal-tb;
+    }
+
+    /* === LIMITING FACTORS === */
+    .factors-section {
+      padding: 100px 24px;
+      background: linear-gradient(180deg, transparent, rgba(108,99,255,0.03), transparent);
+    }
+    .factors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 48px;
+    }
+    .factor-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .factor-card:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(255,255,255,0.1);
+      transform: translateY(-2px);
+    }
+    .factor-card.active {
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+    }
+    .factor-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      font-size: 20px;
+    }
+    .factor-card:nth-child(1) .factor-icon { background: var(--accent-glow); }
+    .factor-card:nth-child(2) .factor-icon { background: var(--green-glow); }
+    .factor-card:nth-child(3) .factor-icon { background: var(--orange-glow); }
+    .factor-card:nth-child(4) .factor-icon { background: var(--red-glow); }
+    .factor-card:nth-child(5) .factor-icon { background: var(--blue-glow); }
+    .factor-name {
+      font-weight: 600;
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+    .factor-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    .factor-bar-wrap {
+      margin-top: 16px;
+    }
+    .factor-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .factor-bar {
+      height: 6px;
+      border-radius: 3px;
+      background: rgba(255,255,255,0.05);
+      overflow: hidden;
+    }
+    .factor-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      width: 0%;
+      transition: width 1.2s cubic-bezier(0.22,1,0.36,1);
+    }
+    .factor-card:nth-child(1) .factor-bar-fill { background: var(--accent); }
+    .factor-card:nth-child(2) .factor-bar-fill { background: var(--green); }
+    .factor-card:nth-child(3) .factor-bar-fill { background: var(--orange); }
+    .factor-card:nth-child(4) .factor-bar-fill { background: var(--red); }
+    .factor-card:nth-child(5) .factor-bar-fill { background: var(--blue); }
+
+    /* === FIVE PILLARS === */
+    .pillars-section {
+      padding: 100px 24px;
+    }
+    .pillar-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 48px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 8px;
+    }
+    .pillar-tab {
+      flex-shrink: 0;
+      padding: 12px 20px;
+      border-radius: 100px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pillar-tab:hover { border-color: rgba(255,255,255,0.15); color: var(--text); }
+    .pillar-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .pillar-tab .tab-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pillar-tab.active .tab-num { background: rgba(255,255,255,0.2); }
+
+    .pillar-content {
+      display: none;
+      animation: fadeIn 0.4s ease-out;
+    }
+    .pillar-content.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .pillar-header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 40px;
+      align-items: start;
+      margin-bottom: 48px;
+    }
+    .pillar-icon-large {
+      width: 80px;
+      height: 80px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      background: var(--accent-glow);
+      border: 1px solid rgba(108,99,255,0.2);
+    }
+    .pillar-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: 36px;
+      margin-bottom: 12px;
+    }
+    .pillar-intro {
+      font-size: 16px;
+      color: var(--text-muted);
+      max-width: 600px;
+      line-height: 1.7;
+    }
+
+    /* Stat cards */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      text-align: center;
+      transition: all 0.3s;
+    }
+    .stat-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255,255,255,0.1);
+    }
+    .stat-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--green);
+    }
+    .stat-value.accent { color: var(--accent-light); }
+    .stat-value.orange { color: var(--orange); }
+    .stat-value.pink { color: var(--pink); }
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Chart containers */
+    .chart-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      margin-bottom: 32px;
+    }
+    .chart-title {
+      font-weight: 600;
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+    .chart-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 320px;
+    }
+    .chart-wrap.tall { height: 420px; }
+    .chart-wrap canvas {
+      display: block;
+    }
+    @media (max-width: 600px) {
+      .chart-wrap.tall { height: 460px; }
+    }
+
+    /* Approach cards */
+    .approaches-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+    .approach-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      transition: all 0.3s;
+      position: relative;
+    }
+    .approach-card:hover {
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+    }
+    .approach-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--accent-light);
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .approach-name {
+      font-weight: 600;
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+    .approach-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* Outcome list */
+    .outcomes-list {
+      margin-bottom: 40px;
+    }
+    .outcome-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .outcome-item:last-child { border: none; }
+    .outcome-check {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--green-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--green);
+    }
+    .outcome-text {
+      font-size: 15px;
+    }
+    .outcome-text strong { color: var(--text); }
+
+    /* GDP Scenario */
+    .scenario-toggle {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .scenario-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .scenario-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Democracy diagram */
+    .democracy-diagram {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+    .dem-column {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+    }
+    .dem-column h4 {
+      font-size: 15px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dem-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 0;
+      font-size: 14px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+    .dem-item:last-child { border: none; }
+    .dem-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 6px;
+    }
+    .dem-column:first-child .dem-dot { background: var(--blue); }
+    .dem-column:last-child .dem-dot { background: var(--green); }
+
+    /* === CALLOUT BOX === */
+    .callout {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      margin: 40px 0;
+    }
+    .callout-title {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--accent-light);
+      margin-bottom: 8px;
+    }
+    .callout p {
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* === ASSUMPTIONS === */
+    .assumptions-section {
+      padding: 100px 24px;
+      background: linear-gradient(180deg, transparent, rgba(45,212,168,0.02), transparent);
+    }
+    .assumptions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 40px;
+    }
+    .assumption-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      transition: all 0.3s;
+    }
+    .assumption-card:hover {
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+    }
+    .assumption-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 18px;
+      background: var(--accent-glow);
+    }
+    .assumption-text {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    .assumption-text strong { color: var(--text); }
+
+    /* === CAVEATS === */
+    .caveats-section {
+      padding: 100px 24px;
+    }
+    .caveats-accordion {
+      margin-top: 40px;
+    }
+    .caveat-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 8px;
+      overflow: hidden;
+      background: var(--bg-card);
+    }
+    .caveat-header {
+      padding: 20px 24px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 500;
+      font-size: 15px;
+      transition: background 0.2s;
+    }
+    .caveat-header:hover { background: var(--bg-card-hover); }
+    .caveat-chevron {
+      transition: transform 0.3s;
+      color: var(--text-muted);
+    }
+    .caveat-item.open .caveat-chevron { transform: rotate(180deg); }
+    .caveat-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease-out;
+    }
+    .caveat-body-inner {
+      padding: 0 24px 20px;
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* === FOOTER QUOTE === */
+    .quote-section {
+      padding: 120px 24px;
+      text-align: center;
+      position: relative;
+    }
+    .quote-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 60% 50% at 50% 50%, rgba(108,99,255,0.06), transparent);
+    }
+    .quote-mark {
+      font-family: 'Instrument Serif', serif;
+      font-size: 80px;
+      color: var(--accent);
+      opacity: 0.3;
+      line-height: 1;
+    }
+    .quote-text {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(24px, 4vw, 40px);
+      max-width: 800px;
+      margin: 0 auto;
+      line-height: 1.4;
+      position: relative;
+    }
+    .quote-attr {
+      margin-top: 24px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* === FOOTER === */
+    footer {
+      padding: 40px 24px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+    footer p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    footer a {
+      color: var(--accent-light);
+      text-decoration: none;
+    }
+
+    /* === SCROLL ANIMATIONS === */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* === RESPONSIVE === */
+    @media (max-width: 768px) {
+      .time-compression {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .compression-arrow {
+        flex-direction: row;
+      }
+      .compression-arrow svg { transform: rotate(90deg); width: 30px; }
+      .pillar-header { grid-template-columns: 1fr; }
+      .democracy-diagram { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .pillar-tabs { gap: 6px; }
+      .pillar-tab { padding: 10px 14px; font-size: 13px; }
+    }
+
+    /* === PROGRESS BAR === */
+    .reading-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      z-index: 101;
+      width: 0%;
+      transition: width 0.1s;
+    }
+
+    /* === SVG ILLUSTRATIONS === */
+    .illustration-container {
+      display: flex;
+      justify-content: center;
+      margin: 32px 0;
+    }
+    .brain-svg, .growth-svg, .democracy-svg {
+      max-width: 100%;
+    }
+
+    /* Lifespan timeline */
+    .lifespan-timeline {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin: 32px 0;
+      border-radius: 12px;
+      overflow: hidden;
+      height: 56px;
+      background: rgba(255,255,255,0.03);
+      position: relative;
+    }
+    .lifespan-bar {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      transition: width 1.5s cubic-bezier(0.22,1,0.36,1);
+      position: relative;
+    }
+    .lifespan-bar span {
+      position: relative;
+      z-index: 1;
+      white-space: nowrap;
+    }
+    .lifespan-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Animated counter */
+    .counter { display: inline-block; }
+  </style>
+</head>
+<body>
+
+<div class="reading-progress" id="readingProgress"></div>
+
+<nav id="navbar">
+  <div class="nav-inner">
+    <span class="nav-title">Machines of Loving Grace</span>
+    <div class="nav-links">
+      <a href="#thesis">Core Thesis</a>
+      <a href="#factors">Framework</a>
+      <a href="#pillars">Five Domains</a>
+      <a href="#assumptions">Assumptions</a>
+      <a href="#caveats">Caveats</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="particles" id="particles"></div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      Interactive Essay
+    </div>
+    <h1>Machines of<br><em>Loving Grace</em></h1>
+    <p class="hero-subtitle">How AI could transform the world for the better in biology, neuroscience, economics, governance, and human meaning.</p>
+    <p class="hero-author">by Dario Amodei &mdash; Illustrated & Interactive Edition</p>
+    <div class="hero-cta">
+      <a href="#thesis">
+        Begin Exploring
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- CORE THESIS: TIME COMPRESSION -->
+<section class="compression-section" id="thesis">
+  <div class="section-container reveal">
+    <div class="section-label">Core Thesis</div>
+    <div class="section-title">Compressing a century<br>into a decade</div>
+    <div class="section-desc">
+      Rather than a sudden "Singularity," Amodei proposes that powerful AI could compress 50&ndash;100 years of human scientific and social progress into just 5&ndash;10 years &mdash; a dramatic acceleration, not an instant transformation.
+    </div>
+
+    <div class="time-compression">
+      <div class="time-box before">
+        <div class="time-number"><span class="counter" data-target="100">0</span></div>
+        <div class="time-unit">years of normal progress</div>
+        <div class="time-label">At the current pace of research, experiments, breakthroughs, and social change</div>
+      </div>
+      <div class="compression-arrow">
+        <svg viewBox="0 0 60 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M0 12h52M44 4l8 8-8 8"/></svg>
+        <span>AI-accelerated</span>
+      </div>
+      <div class="time-box after">
+        <div class="time-number"><span class="counter" data-target="5">0</span>&ndash;<span class="counter" data-target="10">0</span></div>
+        <div class="time-unit">years with powerful AI</div>
+        <div class="time-label">AI operates 10&ndash;100x faster, in millions of parallel instances, 24/7</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LIMITING FACTORS -->
+<section class="factors-section" id="factors">
+  <div class="section-container reveal">
+    <div class="section-label">Key Framework</div>
+    <div class="section-title">Marginal Returns to Intelligence</div>
+    <div class="section-desc">
+      Intelligence alone doesn't solve everything. Five types of limiting factors determine how quickly AI can drive progress in each domain. Click each to explore.
+    </div>
+
+    <div class="factors-grid">
+      <div class="factor-card" data-factor="speed">
+        <div class="factor-icon">&#9201;</div>
+        <div class="factor-name">Speed of the Physical World</div>
+        <div class="factor-desc">Experiments take time. Cells divide, mice age, bridges get built. Intelligence can plan better but can't make biology run faster.</div>
+        <div class="factor-bar-wrap">
+          <div class="factor-bar-label"><span>Can AI overcome?</span><span>Partially</span></div>
+          <div class="factor-bar"><div class="factor-bar-fill" data-width="50"></div></div>
+        </div>
+      </div>
+      <div class="factor-card" data-factor="data">
+        <div class="factor-icon">&#128202;</div>
+        <div class="factor-name">Data Availability</div>
+        <div class="factor-desc">Some domains lack quality data. AI thrives on data but can also design experiments to generate it more efficiently.</div>
+        <div class="factor-bar-wrap">
+          <div class="factor-bar-label"><span>Can AI overcome?</span><span>Mostly</span></div>
+          <div class="factor-bar"><div class="factor-bar-fill" data-width="75"></div></div>
+        </div>
+      </div>
+      <div class="factor-card" data-factor="complexity">
+        <div class="factor-icon">&#127744;</div>
+        <div class="factor-name">Intrinsic Complexity</div>
+        <div class="factor-desc">Chaotic systems, emergent behavior, unpredictable interactions. Some things are fundamentally hard to model or predict.</div>
+        <div class="factor-bar-wrap">
+          <div class="factor-bar-label"><span>Can AI overcome?</span><span>Sometimes</span></div>
+          <div class="factor-bar"><div class="factor-bar-fill" data-width="40"></div></div>
+        </div>
+      </div>
+      <div class="factor-card" data-factor="human">
+        <div class="factor-icon">&#129309;</div>
+        <div class="factor-name">Human Constraints</div>
+        <div class="factor-desc">Laws, regulations, behavior change, institutional inertia. People and societies don't update at silicon speed.</div>
+        <div class="factor-bar-wrap">
+          <div class="factor-bar-label"><span>Can AI overcome?</span><span>Rarely</span></div>
+          <div class="factor-bar"><div class="factor-bar-fill" data-width="25"></div></div>
+        </div>
+      </div>
+      <div class="factor-card" data-factor="laws">
+        <div class="factor-icon">&#9878;</div>
+        <div class="factor-name">Physical Laws</div>
+        <div class="factor-desc">Thermodynamics, speed of light, quantum limits. No amount of intelligence can break the universe's rules.</div>
+        <div class="factor-bar-wrap">
+          <div class="factor-bar-label"><span>Can AI overcome?</span><span>Never</span></div>
+          <div class="factor-bar"><div class="factor-bar-fill" data-width="5"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FIVE PILLARS -->
+<section class="pillars-section" id="pillars">
+  <div class="section-container">
+    <div class="reveal">
+      <div class="section-label">Five Domains of Transformation</div>
+      <div class="section-title">Where AI changes everything</div>
+      <div class="section-desc">
+        Amodei identifies five major areas where AI could drive transformative progress. Each has different limiting factors and confidence levels.
+      </div>
+    </div>
+
+    <div class="pillar-tabs reveal">
+      <button class="pillar-tab active" data-pillar="biology">
+        <span class="tab-num">1</span> Biology &amp; Health
+      </button>
+      <button class="pillar-tab" data-pillar="neuro">
+        <span class="tab-num">2</span> Neuroscience
+      </button>
+      <button class="pillar-tab" data-pillar="economics">
+        <span class="tab-num">3</span> Economics
+      </button>
+      <button class="pillar-tab" data-pillar="governance">
+        <span class="tab-num">4</span> Governance
+      </button>
+      <button class="pillar-tab" data-pillar="meaning">
+        <span class="tab-num">5</span> Work &amp; Meaning
+      </button>
+    </div>
+
+    <!-- 1: BIOLOGY -->
+    <div class="pillar-content active" id="pillar-biology">
+      <div class="pillar-header">
+        <div>
+          <div class="pillar-title">Biology &amp; Health</div>
+          <div class="pillar-intro">
+            AI could accelerate transformative biological discoveries by 10x or more. These discoveries cluster among talented researchers, are often delayed by lack of support, and suggest high returns to intelligence. The bottleneck isn't data analysis alone but accelerating the entire research cycle.
+          </div>
+        </div>
+        <div class="pillar-icon-large">&#129516;</div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-value"><span class="counter" data-target="95">0</span>%+</div>
+          <div class="stat-label">Reduction in cancer mortality</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value accent">~<span class="counter" data-target="150">0</span></div>
+          <div class="stat-label">Potential human lifespan (years)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value orange">10x</div>
+          <div class="stat-label">Faster research cycle</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value pink">2x</div>
+          <div class="stat-label">Life expectancy gain (20th century)</div>
+        </div>
+      </div>
+
+      <div class="chart-container">
+        <div class="chart-title">Life Expectancy Through History</div>
+        <div class="chart-subtitle">20th century doubled it. AI could do the same again, faster.</div>
+        <div class="chart-wrap"><canvas id="lifespanChart"></canvas></div>
+      </div>
+
+      <div class="chart-container">
+        <div class="chart-title">Cancer Death Rate Decline</div>
+        <div class="chart-subtitle">Currently ~2% per year. AI could dramatically accelerate this.</div>
+        <div class="chart-wrap"><canvas id="cancerChart"></canvas></div>
+      </div>
+
+      <div class="outcomes-list">
+        <h3 style="margin-bottom:16px; font-size:18px;">Predicted Outcomes (5&ndash;10 years)</h3>
+        <div class="outcome-item">
+          <div class="outcome-check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></div>
+          <div class="outcome-text"><strong>Near-elimination of most infectious diseases</strong> &mdash; AI-designed antivirals and vaccines deployed rapidly worldwide</div>
+        </div>
+        <div class="outcome-item">
+          <div class="outcome-check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></div>
+          <div class="outcome-text"><strong>Prevention of most genetic diseases</strong> &mdash; via embryo screening, gene therapy, and targeted interventions</div>
+        </div>
+        <div class="outcome-item">
+          <div class="outcome-check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></div>
+          <div class="outcome-text"><strong>Effective Alzheimer's prevention</strong> &mdash; understanding and halting neurodegeneration before symptoms</div>
+        </div>
+        <div class="outcome-item">
+          <div class="outcome-check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></div>
+          <div class="outcome-text"><strong>"Biological freedom"</strong> &mdash; control over weight, appearance, and reproduction</div>
+        </div>
+      </div>
+
+      <!-- Lifespan bar -->
+      <h3 style="margin-bottom: 8px; font-size:16px;">Human Lifespan: Then, Now, and With AI</h3>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">Proportion of potential ~150-year maximum lifespan</p>
+      <div class="lifespan-timeline" id="lifespanBars">
+        <div class="lifespan-bar" style="background: var(--red); width: 0%;" data-width="26"><span>1900: ~40y</span></div>
+        <div class="lifespan-bar" style="background: var(--orange); width: 0%;" data-width="50"><span>2024: ~75y</span></div>
+        <div class="lifespan-bar" style="background: var(--green); width: 0%;" data-width="24"><span>AI era: ~150y</span></div>
+      </div>
+      <div class="lifespan-label">
+        <span>Pre-modern medicine</span>
+        <span>Modern era</span>
+        <span>AI-enabled longevity</span>
+      </div>
+    </div>
+
+    <!-- 2: NEUROSCIENCE -->
+    <div class="pillar-content" id="pillar-neuro">
+      <div class="pillar-header">
+        <div>
+          <div class="pillar-title">Neuroscience &amp; Mental Health</div>
+          <div class="pillar-intro">
+            Mental illness could be addressed through four complementary approaches converging simultaneously. AI doesn't just improve one pathway &mdash; it accelerates all four at once.
+          </div>
+        </div>
+        <div class="pillar-icon-large">&#129504;</div>
+      </div>
+
+      <!-- Brain SVG illustration -->
+      <div class="illustration-container">
+        <svg class="brain-svg" width="400" height="280" viewBox="0 0 400 280">
+          <defs>
+            <linearGradient id="brainGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#6c63ff" stop-opacity="0.6"/>
+              <stop offset="100%" stop-color="#2dd4a8" stop-opacity="0.6"/>
+            </linearGradient>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+              <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <!-- Brain outline -->
+          <path d="M200 40 C140 40 90 70 80 120 C70 170 90 200 120 220 C140 235 170 250 200 250 C230 250 260 235 280 220 C310 200 330 170 320 120 C310 70 260 40 200 40Z" fill="none" stroke="url(#brainGrad)" stroke-width="2" filter="url(#glow)"/>
+          <!-- Brain fold line -->
+          <path d="M200 50 C200 80 190 120 200 160 C210 200 200 240 200 250" fill="none" stroke="url(#brainGrad)" stroke-width="1" opacity="0.5"/>
+          <path d="M130 90 C160 100 180 130 170 160" fill="none" stroke="url(#brainGrad)" stroke-width="1" opacity="0.4"/>
+          <path d="M270 90 C240 100 220 130 230 160" fill="none" stroke="url(#brainGrad)" stroke-width="1" opacity="0.4"/>
+          <!-- Four approach nodes -->
+          <circle cx="120" cy="80" r="8" fill="#6c63ff" opacity="0.8" class="brain-node" filter="url(#glow)">
+            <animate attributeName="r" values="8;11;8" dur="3s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="280" cy="80" r="8" fill="#2dd4a8" opacity="0.8" class="brain-node" filter="url(#glow)">
+            <animate attributeName="r" values="8;11;8" dur="3s" begin="0.75s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="100" cy="180" r="8" fill="#f59e0b" opacity="0.8" class="brain-node" filter="url(#glow)">
+            <animate attributeName="r" values="8;11;8" dur="3s" begin="1.5s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="300" cy="180" r="8" fill="#ec4899" opacity="0.8" class="brain-node" filter="url(#glow)">
+            <animate attributeName="r" values="8;11;8" dur="3s" begin="2.25s" repeatCount="indefinite"/>
+          </circle>
+          <!-- Labels -->
+          <text x="70" y="60" fill="#6c63ff" font-size="11" font-family="Inter" font-weight="600">Molecular</text>
+          <text x="70" y="72" fill="#6c63ff" font-size="11" font-family="Inter" font-weight="600">Biology</text>
+          <text x="265" y="60" fill="#2dd4a8" font-size="11" font-family="Inter" font-weight="600">Neural</text>
+          <text x="265" y="72" fill="#2dd4a8" font-size="11" font-family="Inter" font-weight="600">Measurement</text>
+          <text x="30" y="200" fill="#f59e0b" font-size="11" font-family="Inter" font-weight="600">Computational</text>
+          <text x="30" y="212" fill="#f59e0b" font-size="11" font-family="Inter" font-weight="600">Neuroscience</text>
+          <text x="295" y="200" fill="#ec4899" font-size="11" font-family="Inter" font-weight="600">AI</text>
+          <text x="295" y="212" fill="#ec4899" font-size="11" font-family="Inter" font-weight="600">Coaching</text>
+          <!-- Connecting lines -->
+          <line x1="128" y1="80" x2="272" y2="80" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+          <line x1="120" y1="88" x2="100" y2="172" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+          <line x1="280" y1="88" x2="300" y2="172" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+          <line x1="108" y1="180" x2="292" y2="180" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+        </svg>
+      </div>
+
+      <div class="approaches-grid">
+        <div class="approach-card" style="border-top: 2px solid var(--accent);">
+          <div class="approach-num">APPROACH 01</div>
+          <div class="approach-name">Molecular Biology & Chemistry</div>
+          <div class="approach-desc">AI-accelerated drug development targeting specific neural pathways with unprecedented precision.</div>
+        </div>
+        <div class="approach-card" style="border-top: 2px solid var(--green);">
+          <div class="approach-num">APPROACH 02</div>
+          <div class="approach-name">Fine-Grained Neural Measurement</div>
+          <div class="approach-desc">Advanced brain-computer interfaces and imaging that can observe and intervene at the circuit level.</div>
+        </div>
+        <div class="approach-card" style="border-top: 2px solid var(--orange);">
+          <div class="approach-num">APPROACH 03</div>
+          <div class="approach-name">Computational Neuroscience</div>
+          <div class="approach-desc">Modeling the brain computationally, understanding emergent behavior, predicting treatment outcomes.</div>
+        </div>
+        <div class="approach-card" style="border-top: 2px solid var(--pink);">
+          <div class="approach-num">APPROACH 04</div>
+          <div class="approach-name">Behavioral AI Coaching</div>
+          <div class="approach-desc">Personalized AI therapists providing continuous support, CBT, mindfulness, and behavioral interventions.</div>
+        </div>
+      </div>
+
+      <div class="outcomes-list">
+        <h3 style="margin-bottom:16px; font-size:18px;">Expected Outcomes</h3>
+        <div class="outcome-item">
+          <div class="outcome-check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></div>
+          <div class="outcome-text"><strong>Cure or prevention of most severe mental illness</strong> &mdash; PTSD, depression, schizophrenia, addiction</div>
+        </div>
+        <div class="outcome-item">
+          <div class="outcome-check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></div>
+          <div class="outcome-text"><strong>Treatment of structural brain conditions</strong> &mdash; through advanced neuroplasticity research</div>
+        </div>
+        <div class="outcome-item">
+          <div class="outcome-check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></div>
+          <div class="outcome-text"><strong>Baseline cognitive and emotional enhancement</strong> &mdash; not just fixing illness, but improving normal function</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3: ECONOMICS -->
+    <div class="pillar-content" id="pillar-economics">
+      <div class="pillar-header">
+        <div>
+          <div class="pillar-title">Economic Development &amp; Poverty</div>
+          <div class="pillar-intro">
+            This is where Amodei shows less confidence. Human constraints &mdash; corruption, weak institutions, behavior change &mdash; are the dominant bottleneck. But the dream scenario is extraordinary.
+          </div>
+        </div>
+        <div class="pillar-icon-large">&#127758;</div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-value">$<span class="counter" data-target="2">0</span>K</div>
+          <div class="stat-label">Sub-Saharan Africa GDP/capita</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value accent">$<span class="counter" data-target="75">0</span>K</div>
+          <div class="stat-label">United States GDP/capita</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value orange"><span class="counter" data-target="20">0</span>%</div>
+          <div class="stat-label">Dream annual growth rate</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value pink"><span class="counter" data-target="10">0</span>%</div>
+          <div class="stat-label">East Asian peak growth</div>
+        </div>
+      </div>
+
+      <div class="chart-container">
+        <div class="chart-title">GDP Growth Scenarios for Developing World</div>
+        <div class="chart-subtitle">Comparing baseline, East Asian pace, and AI-accelerated growth</div>
+        <div class="scenario-toggle">
+          <button class="scenario-btn active" data-scenario="all">All Scenarios</button>
+          <button class="scenario-btn" data-scenario="baseline">Baseline (3%)</button>
+          <button class="scenario-btn" data-scenario="eastasia">East Asian (10%)</button>
+          <button class="scenario-btn" data-scenario="ai">AI Dream (20%)</button>
+        </div>
+        <div class="chart-wrap"><canvas id="gdpChart"></canvas></div>
+      </div>
+
+      <div class="callout">
+        <div class="callout-title">The Dream Scenario</div>
+        <p>20% annual growth in the developing world (10% from AI-optimized economics + 10% from natural technology diffusion) could bring Sub-Saharan Africa to current Chinese GDP per capita in just 5&ndash;10 years. This would be the most rapid economic transformation in human history.</p>
+      </div>
+
+      <div class="approaches-grid">
+        <div class="approach-card" style="border-top: 2px solid var(--green);">
+          <div class="approach-num">MECHANISM 01</div>
+          <div class="approach-name">Health Distribution</div>
+          <div class="approach-desc">AI-optimized epidemiological campaigns, simplified vaccine logistics, disease eradication at scale.</div>
+        </div>
+        <div class="approach-card" style="border-top: 2px solid var(--accent);">
+          <div class="approach-num">MECHANISM 02</div>
+          <div class="approach-name">AI Economic Advisors</div>
+          <div class="approach-desc">"AI finance ministers" replicating East Asian growth strategies, tailored to local context.</div>
+        </div>
+        <div class="approach-card" style="border-top: 2px solid var(--orange);">
+          <div class="approach-num">MECHANISM 03</div>
+          <div class="approach-name">Food & Climate</div>
+          <div class="approach-desc">Enhanced agricultural yields, carbon removal, clean energy, lab-grown alternatives.</div>
+        </div>
+        <div class="approach-card" style="border-top: 2px solid var(--pink);">
+          <div class="approach-num">CRITICAL CHALLENGE</div>
+          <div class="approach-name">The Opt-Out Problem</div>
+          <div class="approach-desc">Corruption, weak institutions, populations rejecting beneficial technologies. Intelligence can't fix everything.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4: GOVERNANCE -->
+    <div class="pillar-content" id="pillar-governance">
+      <div class="pillar-header">
+        <div>
+          <div class="pillar-title">Peace &amp; Governance</div>
+          <div class="pillar-intro">
+            Amodei explicitly states there's "no strong reason to believe AI will preferentially advance democracy." Positive outcomes require deliberate action, not technological inevitability.
+          </div>
+        </div>
+        <div class="pillar-icon-large">&#127963;</div>
+      </div>
+
+      <div class="callout" style="border-left-color: var(--orange);">
+        <div class="callout-title" style="color: var(--orange);">Key Warning</div>
+        <p>"There is no strong reason to believe AI will preferentially advance democracy." Unlike biology, where progress is more straightforwardly positive, governance outcomes depend entirely on human choices and deliberate action.</p>
+      </div>
+
+      <div class="democracy-diagram">
+        <div class="dem-column">
+          <h4>&#127760; International Strategy</h4>
+          <div class="dem-item">
+            <div class="dem-dot"></div>
+            <div>Democratic "entente" securing AI supply chains and chip access</div>
+          </div>
+          <div class="dem-item">
+            <div class="dem-dot"></div>
+            <div>Temporary military superiority paired with offering AI benefits as incentive</div>
+          </div>
+          <div class="dem-item">
+            <div class="dem-dot"></div>
+            <div>Preventing authoritarian regimes from achieving AI dominance</div>
+          </div>
+          <div class="dem-item">
+            <div class="dem-dot"></div>
+            <div>Uncensored AI tools empowering dissidents against authoritarian control</div>
+          </div>
+        </div>
+        <div class="dem-column">
+          <h4>&#127970; Domestic Improvements</h4>
+          <div class="dem-item">
+            <div class="dem-dot"></div>
+            <div>AI-assisted legal systems reducing bias and arbitrariness</div>
+          </div>
+          <div class="dem-item">
+            <div class="dem-dot"></div>
+            <div>Computational democracy tools aggregating citizen input at scale</div>
+          </div>
+          <div class="dem-item">
+            <div class="dem-dot"></div>
+            <div>Enhanced enforcement of constitutional rights through monitoring</div>
+          </div>
+          <div class="dem-item">
+            <div class="dem-dot"></div>
+            <div>Improved government service delivery &mdash; benefits, taxes, permits</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-container">
+        <div class="chart-title">Mechanisms Favoring Democracy</div>
+        <div class="chart-subtitle">How different AI-enabled factors could strengthen democratic institutions</div>
+        <div class="chart-wrap"><canvas id="democracyChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- 5: MEANING -->
+    <div class="pillar-content" id="pillar-meaning">
+      <div class="pillar-header">
+        <div>
+          <div class="pillar-title">Work &amp; Meaning</div>
+          <div class="pillar-intro">
+            Amodei acknowledges this as the "fuzziest question." When AI surpasses humans at virtually everything, where do we find purpose? His answer is surprisingly human.
+          </div>
+        </div>
+        <div class="pillar-icon-large">&#128161;</div>
+      </div>
+
+      <div class="chart-container">
+        <div class="chart-title">Where Humans Find Meaning</div>
+        <div class="chart-subtitle">Amodei argues most meaning comes from human connections, not economic productivity</div>
+        <div class="chart-wrap tall"><canvas id="meaningChart"></canvas></div>
+      </div>
+
+      <div class="approaches-grid" style="grid-template-columns: 1fr 1fr;">
+        <div class="approach-card" style="border-top: 2px solid var(--green);">
+          <div class="approach-num">ON MEANING</div>
+          <div class="approach-name">Human Connection Endures</div>
+          <div class="approach-desc">Most people derive purpose from relationships and human connection, not from being the "best" at a task. High-difficulty pursuits (art, research, sports) remain satisfying even when AI exceeds human capability &mdash; just as amateur musicians enjoy playing despite professionals existing.</div>
+        </div>
+        <div class="approach-card" style="border-top: 2px solid var(--orange);">
+          <div class="approach-num">ON ECONOMICS</div>
+          <div class="approach-name">Models Will Break</div>
+          <div class="approach-desc">Short-term, comparative advantage keeps humans relevant. Long-term, when AI is simultaneously superior <em>and</em> cheap at everything, current economic models break. UBI alone is insufficient. Entirely new economic frameworks are needed &mdash; this requires experimentation, not dogma.</div>
+        </div>
+      </div>
+
+      <div class="callout" style="border-left-color: var(--green);">
+        <div class="callout-title" style="color: var(--green);">The Hopeful View</div>
+        <p>Amodei believes that meaning is not zero-sum with capability. An amateur pianist doesn't stop enjoying music because concert pianists exist. Similarly, humans can find deep satisfaction in pursuits where AI exceeds them &mdash; the joy is in the doing, the learning, and the human connections formed along the way.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ASSUMPTIONS -->
+<section class="assumptions-section" id="assumptions">
+  <div class="section-container reveal">
+    <div class="section-label">Foundation</div>
+    <div class="section-title">What "powerful AI" means</div>
+    <div class="section-desc">The entire essay rests on specific assumptions about future AI capabilities. Here's what Amodei envisions.</div>
+
+    <div class="assumptions-grid">
+      <div class="assumption-card">
+        <div class="assumption-icon">&#129504;</div>
+        <div class="assumption-text"><strong>Smarter than Nobel laureates</strong> across every relevant scientific field</div>
+      </div>
+      <div class="assumption-card">
+        <div class="assumption-icon">&#128340;</div>
+        <div class="assumption-text"><strong>24/7 autonomous work</strong> on multi-week projects without human oversight</div>
+      </div>
+      <div class="assumption-card">
+        <div class="assumption-icon">&#129302;</div>
+        <div class="assumption-text"><strong>Controls robots and lab equipment</strong> to run physical experiments in the real world</div>
+      </div>
+      <div class="assumption-card">
+        <div class="assumption-icon">&#128640;</div>
+        <div class="assumption-text"><strong>Millions of parallel instances</strong> working simultaneously on different problems</div>
+      </div>
+      <div class="assumption-card">
+        <div class="assumption-icon">&#9889;</div>
+        <div class="assumption-text"><strong>10&ndash;100x human speed</strong> limited mainly by the physical world's response time</div>
+      </div>
+      <div class="assumption-card">
+        <div class="assumption-icon">&#128269;</div>
+        <div class="assumption-text"><strong>Self-improving</strong> &mdash; able to accelerate its own research and development process</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CAVEATS -->
+<section class="caveats-section" id="caveats">
+  <div class="section-container reveal">
+    <div class="section-label">Important Context</div>
+    <div class="section-title">Why Amodei usually emphasizes risks</div>
+    <div class="section-desc">The essay itself explains why Amodei typically focuses on AI safety rather than benefits.</div>
+
+    <div class="caveats-accordion">
+      <div class="caveat-item">
+        <div class="caveat-header">
+          <span>Leverage: Market forces drive development; only choices constrain risk</span>
+          <svg class="caveat-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="caveat-body">
+          <div class="caveat-body-inner">Companies have strong commercial incentives to develop powerful AI. The benefits will emerge naturally from that process. But the risks? Those require deliberate attention and policy choices. That's where Amodei believes his voice has the most marginal impact.</div>
+        </div>
+      </div>
+      <div class="caveat-item">
+        <div class="caveat-header">
+          <span>Avoiding propaganda: Benefit-talk appears self-serving from AI companies</span>
+          <svg class="caveat-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="caveat-body">
+          <div class="caveat-body-inner">When the CEO of an AI company says "AI will save the world," people rightfully question the motives. Amodei is deeply aware that promoting AI benefits from his position could seem like marketing rather than genuine analysis. This essay is his attempt to do it thoughtfully.</div>
+        </div>
+      </div>
+      <div class="caveat-item">
+        <div class="caveat-header">
+          <span>Avoiding grandiosity: Dangerous to see companies as civilization-shapers</span>
+          <svg class="caveat-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="caveat-body">
+          <div class="caveat-body-inner">There's a real danger in AI leaders viewing themselves as uniquely positioned to steer civilization. Amodei recognizes that this messiah complex can lead to poor decisions and authoritarian tendencies within the industry itself.</div>
+        </div>
+      </div>
+      <div class="caveat-item">
+        <div class="caveat-header">
+          <span>Avoiding sci-fi baggage: Unrealistic framing undermines credibility</span>
+          <svg class="caveat-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="caveat-body">
+          <div class="caveat-body-inner">Talking about AI transforming civilization inevitably evokes science fiction tropes. The "Singularity," superintelligence, utopias and dystopias &mdash; all carry baggage that makes serious analysis harder. Amodei deliberately avoids these framings to keep the discussion grounded.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLOSING QUOTE -->
+<section class="quote-section">
+  <div class="section-container reveal">
+    <div class="quote-mark">&ldquo;</div>
+    <div class="quote-text">
+      Compassion, cooperation, and Enlightenment values represent a "winning strategy" that emerges naturally from consistent moral reasoning &mdash; AI merely accelerates reaching this inevitable destination.
+    </div>
+    <div class="quote-attr">
+      &mdash; Dario Amodei, referencing Iain M. Banks' <em>The Player of Games</em>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Interactive visualization of <a href="https://darioamodei.com/essay/machines-of-loving-grace" target="_blank" rel="noopener">"Machines of Loving Grace"</a> by Dario Amodei</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+// === PARTICLES ===
+const particlesEl = document.getElementById('particles');
+for (let i = 0; i < 30; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.left = Math.random() * 100 + '%';
+  p.style.animationDuration = (8 + Math.random() * 12) + 's';
+  p.style.animationDelay = Math.random() * 10 + 's';
+  p.style.width = p.style.height = (2 + Math.random() * 4) + 'px';
+  const colors = ['#6c63ff','#2dd4a8','#ec4899','#f59e0b','#3b82f6'];
+  p.style.background = colors[Math.floor(Math.random() * colors.length)];
+  particlesEl.appendChild(p);
+}
+
+// === READING PROGRESS ===
+const progressBar = document.getElementById('readingProgress');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement.scrollHeight - window.innerHeight;
+  progressBar.style.width = (window.scrollY / h * 100) + '%';
+});
+
+// === NAV HIDE/SHOW ===
+let lastScroll = 0;
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('hidden', window.scrollY > lastScroll && window.scrollY > 100);
+  lastScroll = window.scrollY;
+
+  // Active nav link
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    const section = document.querySelector(a.getAttribute('href'));
+    if (section) {
+      const rect = section.getBoundingClientRect();
+      a.classList.toggle('active', rect.top < 200 && rect.bottom > 200);
+    }
+  });
+});
+
+// === SCROLL REVEAL ===
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      // Animate bars inside
+      e.target.querySelectorAll('.factor-bar-fill').forEach(bar => {
+        bar.style.width = bar.dataset.width + '%';
+      });
+      // Animate lifespan bars
+      e.target.querySelectorAll('.lifespan-bar').forEach(bar => {
+        setTimeout(() => { bar.style.width = bar.dataset.width + '%'; }, 200);
+      });
+      // Animate counters
+      e.target.querySelectorAll('.counter').forEach(counter => {
+        animateCounter(counter);
+      });
+    }
+  });
+}, { threshold: 0.15 });
+document.querySelectorAll('.reveal, .time-compression, .stats-row, .lifespan-timeline').forEach(el => {
+  observer.observe(el);
+});
+
+// Counter animation
+function animateCounter(el) {
+  if (el.dataset.animated) return;
+  el.dataset.animated = 'true';
+  const target = parseInt(el.dataset.target);
+  const duration = 1500;
+  const start = performance.now();
+  function update(now) {
+    const p = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(target * eased);
+    if (p < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+// === PILLAR TABS ===
+document.querySelectorAll('.pillar-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.pillar-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.pillar-content').forEach(c => c.classList.remove('active'));
+    tab.classList.add('active');
+    const content = document.getElementById('pillar-' + tab.dataset.pillar);
+    content.classList.add('active');
+    // Trigger counter animations in newly visible tab
+    content.querySelectorAll('.counter').forEach(c => {
+      c.dataset.animated = '';
+      animateCounter(c);
+    });
+    // Reinitialize charts if needed
+    initCharts();
+  });
+});
+
+// === ACCORDION ===
+document.querySelectorAll('.caveat-header').forEach(header => {
+  header.addEventListener('click', () => {
+    const item = header.parentElement;
+    const body = item.querySelector('.caveat-body');
+    const isOpen = item.classList.contains('open');
+    // Close all
+    document.querySelectorAll('.caveat-item').forEach(i => {
+      i.classList.remove('open');
+      i.querySelector('.caveat-body').style.maxHeight = '0';
+    });
+    // Toggle this one
+    if (!isOpen) {
+      item.classList.add('open');
+      body.style.maxHeight = body.scrollHeight + 'px';
+    }
+  });
+});
+
+// === CHARTS ===
+Chart.defaults.color = '#8a8a9a';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.font.size = 12;
+
+let charts = {};
+
+function initCharts() {
+  // Lifespan chart
+  const lifespanCtx = document.getElementById('lifespanChart');
+  if (lifespanCtx && lifespanCtx.offsetParent !== null && !charts.lifespan) {
+    charts.lifespan = new Chart(lifespanCtx, {
+      type: 'line',
+      data: {
+        labels: ['1800','1850','1900','1920','1950','1970','1990','2000','2010','2024','AI+5y','AI+10y'],
+        datasets: [{
+          label: 'Historical',
+          data: [33, 36, 40, 42, 52, 60, 67, 70, 72, 75, null, null],
+          borderColor: '#f59e0b',
+          backgroundColor: 'rgba(245,158,11,0.1)',
+          tension: 0.4,
+          fill: true,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+        }, {
+          label: 'AI-Projected',
+          data: [null,null,null,null,null,null,null,null,null, 75, 110, 150],
+          borderColor: '#2dd4a8',
+          backgroundColor: 'rgba(45,212,168,0.1)',
+          borderDash: [6, 3],
+          tension: 0.4,
+          fill: true,
+          pointRadius: 5,
+          pointHoverRadius: 7,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'top', labels: { usePointStyle: true, padding: 20 } },
+          tooltip: { backgroundColor: '#1a1a25', titleColor: '#e8e6e3', bodyColor: '#8a8a9a', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1, padding: 12, cornerRadius: 8 }
+        },
+        scales: {
+          y: { min: 20, max: 160, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { callback: v => v + 'y' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  // Cancer chart
+  const cancerCtx = document.getElementById('cancerChart');
+  if (cancerCtx && cancerCtx.offsetParent !== null && !charts.cancer) {
+    const currentYears = [];
+    const currentRate = [];
+    const aiYears = [];
+    const aiRate = [];
+    let rate = 200;
+    for (let y = 1990; y <= 2024; y += 2) {
+      currentYears.push(y.toString());
+      currentRate.push(Math.round(rate));
+      rate *= 0.96;
+    }
+    rate = currentRate[currentRate.length - 1];
+    for (let y = 2024; y <= 2034; y++) {
+      aiYears.push(y.toString());
+      aiRate.push(Math.round(rate));
+      rate *= 0.75;
+    }
+    const allLabels = [...new Set([...currentYears, ...aiYears])];
+    charts.cancer = new Chart(cancerCtx, {
+      type: 'line',
+      data: {
+        labels: allLabels,
+        datasets: [{
+          label: 'Historical (~2%/year decline)',
+          data: allLabels.map(l => {
+            const idx = currentYears.indexOf(l);
+            return idx >= 0 ? currentRate[idx] : null;
+          }),
+          borderColor: '#f59e0b',
+          backgroundColor: 'rgba(245,158,11,0.08)',
+          tension: 0.3,
+          fill: true,
+        }, {
+          label: 'AI-Accelerated',
+          data: allLabels.map(l => {
+            const idx = aiYears.indexOf(l);
+            return idx >= 0 ? aiRate[idx] : null;
+          }),
+          borderColor: '#2dd4a8',
+          backgroundColor: 'rgba(45,212,168,0.08)',
+          borderDash: [6, 3],
+          tension: 0.3,
+          fill: true,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'top', labels: { usePointStyle: true, padding: 20 } },
+          tooltip: { backgroundColor: '#1a1a25', titleColor: '#e8e6e3', bodyColor: '#8a8a9a', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1, padding: 12, cornerRadius: 8 }
+        },
+        scales: {
+          y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { callback: v => v + '/100K' }, title: { display: true, text: 'Deaths per 100,000', color: '#8a8a9a' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  // GDP chart
+  const gdpCtx = document.getElementById('gdpChart');
+  if (gdpCtx && gdpCtx.offsetParent !== null && !charts.gdp) {
+    const years = [];
+    const baseline = [], eastAsia = [], ai = [];
+    for (let y = 0; y <= 10; y++) {
+      years.push('Year ' + y);
+      baseline.push(Math.round(2000 * Math.pow(1.03, y)));
+      eastAsia.push(Math.round(2000 * Math.pow(1.10, y)));
+      ai.push(Math.round(2000 * Math.pow(1.20, y)));
+    }
+    charts.gdp = new Chart(gdpCtx, {
+      type: 'line',
+      data: {
+        labels: years,
+        datasets: [{
+          label: 'Baseline (3%/yr)',
+          data: baseline,
+          borderColor: '#8a8a9a',
+          backgroundColor: 'rgba(138,138,154,0.05)',
+          tension: 0.3,
+          fill: true,
+        }, {
+          label: 'East Asian pace (10%/yr)',
+          data: eastAsia,
+          borderColor: '#f59e0b',
+          backgroundColor: 'rgba(245,158,11,0.05)',
+          tension: 0.3,
+          fill: true,
+        }, {
+          label: 'AI Dream (20%/yr)',
+          data: ai,
+          borderColor: '#2dd4a8',
+          backgroundColor: 'rgba(45,212,168,0.08)',
+          tension: 0.3,
+          fill: true,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'top', labels: { usePointStyle: true, padding: 20 } },
+          tooltip: { backgroundColor: '#1a1a25', titleColor: '#e8e6e3', bodyColor: '#8a8a9a', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1, padding: 12, cornerRadius: 8, callbacks: { label: ctx => ctx.dataset.label + ': $' + ctx.parsed.y.toLocaleString() } }
+        },
+        scales: {
+          y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { callback: v => '$' + (v/1000).toFixed(0) + 'K' }, title: { display: true, text: 'GDP per capita (USD)', color: '#8a8a9a' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  // Scenario toggle
+  document.querySelectorAll('.scenario-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (charts.gdp) {
+        const s = btn.dataset.scenario;
+        charts.gdp.data.datasets[0].hidden = s !== 'all' && s !== 'baseline';
+        charts.gdp.data.datasets[1].hidden = s !== 'all' && s !== 'eastasia';
+        charts.gdp.data.datasets[2].hidden = s !== 'all' && s !== 'ai';
+        charts.gdp.update();
+      }
+    };
+  });
+
+  // Democracy chart
+  const demCtx = document.getElementById('democracyChart');
+  if (demCtx && demCtx.offsetParent !== null && !charts.democracy) {
+    charts.democracy = new Chart(demCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Better Education\n& Mental Health', 'Free Information\nFlow', 'AI Legal\nAssistance', 'Computational\nDemocracy', 'State Capacity\nBoost', 'Dissident\nEmpowerment'],
+        datasets: [{
+          label: 'Potential Impact on Democracy',
+          data: [85, 78, 72, 68, 82, 75],
+          backgroundColor: [
+            'rgba(108,99,255,0.6)','rgba(45,212,168,0.6)','rgba(59,130,246,0.6)',
+            'rgba(236,72,153,0.6)','rgba(245,158,11,0.6)','rgba(108,99,255,0.4)'
+          ],
+          borderColor: [
+            '#6c63ff','#2dd4a8','#3b82f6','#ec4899','#f59e0b','#6c63ff'
+          ],
+          borderWidth: 1,
+          borderRadius: 8,
+          barThickness: 40,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        indexAxis: 'y',
+        plugins: {
+          legend: { display: false },
+          tooltip: { backgroundColor: '#1a1a25', titleColor: '#e8e6e3', bodyColor: '#8a8a9a', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1, padding: 12, cornerRadius: 8 }
+        },
+        scales: {
+          x: { grid: { color: 'rgba(255,255,255,0.04)' }, max: 100, ticks: { callback: v => v + '%' } },
+          y: { grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  // Meaning chart
+  const meaningCtx = document.getElementById('meaningChart');
+  if (meaningCtx && meaningCtx.offsetParent !== null && !charts.meaning) {
+    charts.meaning = new Chart(meaningCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Relationships & Connection', 'Creative Pursuits', 'Learning & Growth', 'Helping Others', 'Economic Productivity', 'Status & Competition'],
+        datasets: [{
+          data: [35, 20, 18, 15, 8, 4],
+          backgroundColor: [
+            'rgba(108,99,255,0.7)','rgba(45,212,168,0.7)','rgba(59,130,246,0.7)',
+            'rgba(236,72,153,0.7)','rgba(245,158,11,0.7)','rgba(138,138,154,0.4)'
+          ],
+          borderColor: '#0a0a0f',
+          borderWidth: 3,
+          hoverOffset: 8,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '55%',
+        plugins: {
+          legend: { position: window.innerWidth < 600 ? 'bottom' : 'right', labels: { usePointStyle: true, padding: 12, font: { size: 12 }, boxWidth: 12 } },
+          tooltip: { backgroundColor: '#1a1a25', titleColor: '#e8e6e3', bodyColor: '#8a8a9a', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1, padding: 12, cornerRadius: 8, callbacks: { label: ctx => ctx.label + ': ' + ctx.parsed + '%' } }
+        }
+      }
+    });
+  }
+}
+
+// Initialize visible charts
+initCharts();
+
+// Also observe the pillar content for lifespan bars
+const lifespanObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('.lifespan-bar').forEach(bar => {
+        setTimeout(() => { bar.style.width = bar.dataset.width + '%'; }, 300);
+      });
+    }
+  });
+}, { threshold: 0.2 });
+const lifespanEl = document.getElementById('lifespanBars');
+if (lifespanEl) lifespanObserver.observe(lifespanEl);
+</script>
+</body>
+</html>

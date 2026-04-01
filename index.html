@@ -319,7 +319,7 @@
       border-radius: var(--radius);
       padding: 28px;
       cursor: pointer;
-      transition: all 0.3s;
+      transition: border-color 0.3s, transform 0.3s;
       position: relative;
       overflow: hidden;
     }
@@ -384,6 +384,34 @@
     .factor-card:nth-child(3) .factor-bar-fill { background: var(--orange); }
     .factor-card:nth-child(4) .factor-bar-fill { background: var(--red); }
     .factor-card:nth-child(5) .factor-bar-fill { background: var(--blue); }
+    .factor-detail {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease, margin-top 0.3s ease, opacity 0.3s ease;
+      opacity: 0;
+      margin-top: 0;
+    }
+    .factor-card.active .factor-detail {
+      opacity: 1;
+      margin-top: 18px;
+    }
+    .factor-detail-inner {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+    .factor-detail-inner strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+    .factor-detail-inner ul {
+      margin: 8px 0 0 18px;
+    }
+    .factor-detail-inner ul li {
+      margin-bottom: 4px;
+    }
 
     /* === FIVE PILLARS === */
     .pillars-section {
@@ -991,6 +1019,17 @@
           <div class="factor-bar-label"><span>Can AI overcome?</span><span>Partially</span></div>
           <div class="factor-bar"><div class="factor-bar-fill" data-width="50"></div></div>
         </div>
+        <div class="factor-detail">
+          <div class="factor-detail-inner">
+            <strong>Why it matters:</strong> A drug trial still takes years. Crops still grow in seasons. No amount of intelligence can make a mouse age faster for a longevity study.
+            <ul>
+              <li>AI can run massively parallel simulations to reduce the number of physical experiments needed</li>
+              <li>Better experimental design means extracting more data from each trial</li>
+              <li>Robotics and lab automation can run experiments 24/7, but the underlying biology still sets the pace</li>
+              <li>Amodei estimates this is the single biggest bottleneck for biology &amp; health breakthroughs</li>
+            </ul>
+          </div>
+        </div>
       </div>
       <div class="factor-card" data-factor="data">
         <div class="factor-icon">&#128202;</div>
@@ -999,6 +1038,17 @@
         <div class="factor-bar-wrap">
           <div class="factor-bar-label"><span>Can AI overcome?</span><span>Mostly</span></div>
           <div class="factor-bar"><div class="factor-bar-fill" data-width="75"></div></div>
+        </div>
+        <div class="factor-detail">
+          <div class="factor-detail-inner">
+            <strong>Why it matters:</strong> Many scientific domains have surprisingly little high-quality structured data. Medical records are messy, rare diseases have tiny sample sizes, and some phenomena are simply hard to measure.
+            <ul>
+              <li>AI can design smarter experiments that generate maximally informative data</li>
+              <li>Synthetic data generation and transfer learning can partially compensate for data scarcity</li>
+              <li>AI excels at finding patterns in existing datasets that humans have missed</li>
+              <li>This factor is more addressable than physical-world speed &mdash; data can be created, but time cannot</li>
+            </ul>
+          </div>
         </div>
       </div>
       <div class="factor-card" data-factor="complexity">
@@ -1009,6 +1059,17 @@
           <div class="factor-bar-label"><span>Can AI overcome?</span><span>Sometimes</span></div>
           <div class="factor-bar"><div class="factor-bar-fill" data-width="40"></div></div>
         </div>
+        <div class="factor-detail">
+          <div class="factor-detail-inner">
+            <strong>Why it matters:</strong> Some systems have irreducible complexity. The interaction of billions of neurons, the dynamics of economies, and the folding of proteins in cellular environments are inherently chaotic at scale.
+            <ul>
+              <li>Weather prediction improves with better models, but chaos limits long-term forecasts no matter how smart the AI</li>
+              <li>Biological systems involve trillions of interacting molecules &mdash; even AI can't simulate everything from first principles</li>
+              <li>AI may find useful heuristics and approximations that humans can't, even when exact solutions are impossible</li>
+              <li>Progress here comes from cleverness, not brute force &mdash; and AI could be very clever indeed</li>
+            </ul>
+          </div>
+        </div>
       </div>
       <div class="factor-card" data-factor="human">
         <div class="factor-icon">&#129309;</div>
@@ -1018,6 +1079,17 @@
           <div class="factor-bar-label"><span>Can AI overcome?</span><span>Rarely</span></div>
           <div class="factor-bar"><div class="factor-bar-fill" data-width="25"></div></div>
         </div>
+        <div class="factor-detail">
+          <div class="factor-detail-inner">
+            <strong>Why it matters:</strong> Even with perfect solutions, humans need to be persuaded, laws need to be changed, and institutions need to adapt. This is especially relevant for governance and economics.
+            <ul>
+              <li>FDA approval pipelines can't be skipped &mdash; even if AI discovers a cancer cure, trials and regulation take years</li>
+              <li>People resist change: dietary habits, political beliefs, and cultural norms shift slowly across generations</li>
+              <li>AI can help by making better arguments, modeling policy outcomes, and reducing friction &mdash; but cannot force adoption</li>
+              <li>Amodei sees this as the hardest factor for democracy and governance domains specifically</li>
+            </ul>
+          </div>
+        </div>
       </div>
       <div class="factor-card" data-factor="laws">
         <div class="factor-icon">&#9878;</div>
@@ -1026,6 +1098,17 @@
         <div class="factor-bar-wrap">
           <div class="factor-bar-label"><span>Can AI overcome?</span><span>Never</span></div>
           <div class="factor-bar"><div class="factor-bar-fill" data-width="5"></div></div>
+        </div>
+        <div class="factor-detail">
+          <div class="factor-detail-inner">
+            <strong>Why it matters:</strong> This is the hard ceiling. The speed of light, conservation of energy, the second law of thermodynamics &mdash; these are non-negotiable constraints on what any intelligence can achieve.
+            <ul>
+              <li>No AI can create energy from nothing or transmit information faster than light</li>
+              <li>Computational complexity limits apply to AI just as to human brains &mdash; some problems are NP-hard regardless</li>
+              <li>However, AI could find ways to work closer to theoretical limits than humans currently do</li>
+              <li>The key insight: intelligence has diminishing returns as you approach fundamental physical boundaries</li>
+            </ul>
+          </div>
         </div>
       </div>
     </div>
@@ -1596,6 +1679,25 @@ function animateCounter(el) {
   }
   requestAnimationFrame(update);
 }
+
+// === FACTOR CARDS ===
+document.querySelectorAll('.factor-card').forEach(card => {
+  card.addEventListener('click', () => {
+    const detail = card.querySelector('.factor-detail');
+    const isActive = card.classList.contains('active');
+    // Close all
+    document.querySelectorAll('.factor-card').forEach(c => {
+      c.classList.remove('active');
+      const d = c.querySelector('.factor-detail');
+      if (d) d.style.maxHeight = '0';
+    });
+    // Toggle this one
+    if (!isActive) {
+      card.classList.add('active');
+      detail.style.maxHeight = detail.scrollHeight + 'px';
+    }
+  });
+});
 
 // === PILLAR TABS ===
 document.querySelectorAll('.pillar-tab').forEach(tab => {
